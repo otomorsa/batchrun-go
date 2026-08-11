@@ -67,10 +67,14 @@ type Runner struct {
 }
 
 // Run starts one goroutine per job and lets the semaphore decide how many of
-// them may hold a child process at the same time.
+// them may hold a child process at the same time. A limit below one is raised
+// to one so the runner stays usable when it is built by hand in tests.
 func (r *Runner) Run(ctx context.Context, jobs []Job) []Result {
 	results := make([]Result, len(jobs))
 	limit := r.Concurrency
+	if limit < 1 {
+		limit = 1
+	}
 	sem := make(chan struct{}, limit)
 	var wg sync.WaitGroup
 	for i, job := range jobs {

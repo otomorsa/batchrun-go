@@ -96,3 +96,16 @@ func TestRunKeepsOrderAndReportsFailures(t *testing.T) {
 		t.Fatalf("want 2 ok and 1 failed, got %d and %d", ok, failed)
 	}
 }
+
+func TestRunClampsConcurrency(t *testing.T) {
+	runner := &Runner{Concurrency: 0, Command: []string{"sh", "-c", "true"}}
+	results := runner.Run(context.Background(), []Job{{ID: "a"}, {ID: "b"}})
+	if len(results) != 2 {
+		t.Fatalf("want 2 results, got %d", len(results))
+	}
+	for _, res := range results {
+		if res.Err != nil {
+			t.Fatalf("job %s failed: %v", res.ID, res.Err)
+		}
+	}
+}
