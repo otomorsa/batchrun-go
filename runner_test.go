@@ -15,6 +15,7 @@ func TestReadJobs(t *testing.T) {
 	}{
 		{name: "single job", input: `{"id":"a","input":"one.sqlite"}`, want: 1},
 		{name: "blank lines skipped", input: "{\"id\":\"a\"}\n\n{\"id\":\"b\"}\n", want: 2},
+		{name: "whitespace only lines", input: "{\"id\":\"a\"}\n   \n{\"id\":\"b\"}\n", want: 2},
 		{name: "missing id", input: `{"input":"x"}`, wantErr: "missing id"},
 		{name: "duplicate id", input: "{\"id\":\"a\"}\n{\"id\":\"a\"}\n", wantErr: "duplicate id"},
 		{name: "broken json", input: `{"id":`, wantErr: "line 1"},
